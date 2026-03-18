@@ -1,0 +1,98 @@
+<div class="dashboard">
+
+  <!-- Barra superior -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="logo">SW</span>
+      <span class="system-name">Sistema de Gestión</span>
+    </div>
+    <div class="topbar-right">
+      <span class="user-info">{{ nombreUsuario }} · <strong>{{ rolUsuario }}</strong></span>
+      <button class="btn-logout" (click)="logout()">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Título -->
+    <div class="page-header">
+      <h2>Dashboard</h2>
+      <p>Bienvenido, <strong>{{ nombreUsuario }}</strong></p>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-bar" NgIf="loading">
+      <div class="bar-inner"></div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid" NgIf="!loading">
+
+      <div class="kpi-card" *ngIf="puedeVerRiesgos" routerLink="/riesgos">
+        <div class="kpi-icon risk">⚠</div>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ totalRiesgos }}</span>
+          <span class="kpi-label">Riesgos registrados</span>
+        </div>
+        <div class="kpi-sub">
+          <span class="badge red">{{ riesgosMuyAltos }} muy alto</span>
+          <span class="badge orange">{{ riesgosAltos }} alto</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" *ngIf="puedeVerSprint" routerLink="/sprint">
+        <div class="kpi-icon sprint">⚡</div>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ porcentajeSprint }}%</span>
+          <span class="kpi-label">Avance del sprint activo</span>
+        </div>
+        <div class="kpi-sub">
+          <span class="badge blue">{{ horasReales }}h / {{ horasEstimadas }}h</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" routerLink="/incidentes">
+        <div class="kpi-icon incident">🔔</div>
+        <div class="kpi-info">
+          <span class="kpi-value">{{ totalIncidentes }}</span>
+          <span class="kpi-label">Incidentes ITIL</span>
+        </div>
+        <div class="kpi-sub">
+          <span class="badge red">{{ incidentesAbiertos }} abiertos</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" *ngIf="puedeVerAuditoria" routerLink="/auditoria">
+        <div class="kpi-icon audit">🔐</div>
+        <div class="kpi-info">
+          <span class="kpi-value">ISO 27001</span>
+          <span class="kpi-label">Registro de auditoría</span>
+        </div>
+        <div class="kpi-sub">
+          <span class="badge green">7 controles activos</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Accesos rápidos -->
+    <div class="quick-links" *ngIf="!loading">
+      <h3>Accesos rápidos</h3>
+      <div class="links-grid">
+        <a routerLink="/riesgos"     *ngIf="puedeVerRiesgos"   class="link-card">
+          <span>⚠</span> Gestión de riesgos
+        </a>
+        <a routerLink="/sprint"      *ngIf="puedeVerSprint"    class="link-card">
+          <span>📋</span> Sprint Backlog
+        </a>
+        <a routerLink="/incidentes"                             class="link-card">
+          <span>🔔</span> Incidentes ITIL
+        </a>
+        <a routerLink="/auditoria"   *ngIf="puedeVerAuditoria" class="link-card">
+          <span>🔐</span> Auditoría
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,77 @@
+<div class="login-wrapper">
+  <div class="login-card">
+
+    <!-- Logo / Título -->
+    <div class="login-header">
+      <div class="logo-icon">SW</div>
+      <h1>Sistema de Gestión</h1>
+      <p>ISO 27001 · ITIL · Scrum</p>
+    </div>
+
+    <!-- Mensaje de error -->
+    <div class="alert alert-error" *ngIf="errorMsg">
+      <span class="alert-icon">⚠</span>
+      {{ errorMsg }}
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Email -->
+      <div class="field">
+        <label for="username">Correo electrónico</label>
+        <input
+          id="username"
+          type="email"
+          formControlName="username"
+          placeholder="usuario@empresa.com"
+          autocomplete="email"
+          [class.error]="f['username'].invalid && f['username'].touched"
+        />
+        <span class="field-error"
+          *ngIf="f['username'].invalid && f['username'].touched">
+          Ingresa un correo electrónico válido.
+        </span>
+      </div>
+
+      <!-- Contraseña -->
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <div class="input-group">
+          <input
+            id="password"
+            [type]="showPass ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="••••••••••"
+            autocomplete="current-password"
+            [class.error]="f['password'].invalid && f['password'].touched"
+          />
+          <button type="button" class="toggle-pass" (click)="showPass = !showPass">
+            {{ showPass ? '🙈' : '👁' }}
+          </button>
+        </div>
+        <span class="field-error"
+          *ngIf="f['password'].invalid && f['password'].touched">
+          La contraseña es requerida.
+        </span>
+      </div>
+
+      <!-- Botón -->
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="loading || form.invalid">
+        <span *ngIf="!loading">Iniciar sesión</span>
+        <span *ngIf="loading" class="spinner"></span>
+      </button>
+
+    </form>
+
+    <!-- Enlace al registro -->
+    <p class="register-link">
+      ¿No tienes cuenta?
+      <a (click)="irARegistro()">Crear cuenta</a>
+    </p>
+
+  </div>
+</div>

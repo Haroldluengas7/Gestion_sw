@@ -1,0 +1,128 @@
+<div class="page">
+
+  <!-- Cabecera -->
+  <div class="page-header">
+    <button class="btn-back" (click)="irALista()">← Volver</button>
+    <div>
+      <h2>Matriz de Riesgos COBIT</h2>
+      <p>Probabilidad × Impacto · Escala 1-5</p>
+    </div>
+    <button class="btn-primary" (click)="irANuevo()">+ Nuevo riesgo</button>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-error" *ngIf="errorMsg">⚠ {{ errorMsg }}</div>
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="loading">
+    <div class="spinner"></div><span>Cargando matriz...</span>
+  </div>
+
+  <div *ngIf="!loading">
+
+    <!-- KPIs resumen -->
+    <div class="kpi-row" *ngIf="resumen">
+      <div class="kpi" *ngFor="let nivel of nivelesOrden"
+        [style.border-color]="NIVEL_COLORS[nivel]">
+        <span class="kpi-num" [style.color]="NIVEL_COLORS[nivel]">
+          {{ resumen.por_nivel[nivel] }}
+        </span>
+        <span class="kpi-lbl">{{ NIVEL_LABELS[nivel] }}</span>
+      </div>
+      <div class="kpi kpi-total">
+        <span class="kpi-num">{{ resumen.total }}</span>
+        <span class="kpi-lbl">Total</span>
+      </div>
+    </div>
+
+    <!-- Matriz 5×5 -->
+    <div class="matriz-wrap">
+      <div class="eje-y-label">Probabilidad</div>
+
+      <div class="matriz-inner">
+
+        <!-- Filas -->
+        <div class="fila" *ngFor="let prob of filas">
+
+          <!-- Etiqueta fila -->
+          <div class="fila-label">{{ prob }}</div>
+
+          <!-- Celdas -->
+          <div class="celda"
+            *ngFor="let imp of cols"
+            [style.background]="getCeldaColor(prob, imp)"
+            [style.border-color]="getCeldaBorder(prob, imp)">
+
+            <!-- Score pequeño -->
+            <span class="celda-score">{{ prob * imp }}</span>
+
+            <!-- Riesgos en esta celda -->
+            <div class="riesgo-chip"
+              *ngFor="let r of getRiesgosEnCelda(prob, imp)"
+              [title]="r.nombre"
+              (click)="editarRiesgo(r.id)">
+              {{ r.codigo }}
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Eje X — etiquetas de impacto -->
+        <div class="eje-x">
+          <div class="fila-label"></div><!-- espacio alineador -->
+          <div class="eje-x-item" *ngFor="let imp of cols">{{ imp }}</div>
+        </div>
+
+      </div>
+
+      <div class="eje-x-label">Impacto</div>
+    </div>
+
+    <!-- Leyenda -->
+    <div class="leyenda">
+      <div class="leyenda-item" *ngFor="let nivel of nivelesOrden">
+        <span class="leyenda-dot" [style.background]="NIVEL_COLORS[nivel]"></span>
+        <span>{{ NIVEL_LABELS[nivel] }}</span>
+        <span class="leyenda-rango">
+          <ng-container [ngSwitch]="nivel">
+            <ng-container *ngSwitchCase="'muy_alto'">Score ≥ 20</ng-container>
+            <ng-container *ngSwitchCase="'alto'">Score 12-19</ng-container>
+            <ng-container *ngSwitchCase="'medio'">Score 6-11</ng-container>
+            <ng-container *ngSwitchCase="'bajo'">Score 1-5</ng-container>
+          </ng-container>
+        </span>
+      </div>
+    </div>
+
+    <!-- Tabla resumen por estado -->
+    <div class="estado-tabla" *ngIf="resumen">
+      <h3>Resumen por estado</h3>
+      <div class="estado-grid">
+        <div class="estado-card" *ngFor="let est of estadosOrden">
+          <span class="estado-num">{{ resumen.por_estado[est] }}</span>
+          <span class="estado-lbl">{{ ESTADO_LABELS[est] }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de riesgos críticos -->
+    <div class="criticos" *ngIf="riesgos.length > 0">
+      <h3>Riesgos críticos (Muy Alto y Alto)</h3>
+      <div class="critico-list">
+        <div class="critico-item"
+          *ngFor="let r of riesgos"
+          [class.hidden]="r.nivel_riesgo !== 'muy_alto' && r.nivel_riesgo !== 'alto'"
+          (click)="editarRiesgo(r.id)">
+          <span class="critico-codigo">{{ r.codigo }}</span>
+          <span class="critico-nombre">{{ r.nombre }}</span>
+          <span class="critico-badge"
+            [style.background]="NIVEL_COLORS[r.nivel_riesgo] + '22'"
+            [style.color]="NIVEL_COLORS[r.nivel_riesgo]">
+            {{ NIVEL_LABELS[r.nivel_riesgo] }} · {{ r.score }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

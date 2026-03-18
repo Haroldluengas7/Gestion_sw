@@ -1,0 +1,120 @@
+<div class="page">
+
+  <div class="page-header">
+    <button class="btn-back" (click)="cancelar()">← Volver al Kanban</button>
+    <div>
+      <h2>{{ esEdicion ? 'Editar tarea' : 'Nueva tarea' }}</h2>
+      <p>Sprint Backlog · Scrum</p>
+    </div>
+  </div>
+
+  <div class="alert alert-error" *ngIf="errorMsg">⚠ {{ errorMsg }}</div>
+
+  <div class="loading-wrap" *ngIf="loading">
+    <div class="spinner"></div><span>Cargando...</span>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading" novalidate>
+    <div class="form-grid">
+
+      <!-- Columna izquierda -->
+      <div class="card">
+        <h3 class="card-title">Información de la tarea</h3>
+
+        <div class="field">
+          <label>Sprint <span class="req">*</span></label>
+          <select formControlName="sprint_id"
+            [class.error]="f['sprint_id'].invalid && f['sprint_id'].touched">
+            <option value="">Selecciona un sprint...</option>
+            <option *ngFor="let s of sprints" [value]="s.id">
+              Sprint {{ s.numero }} — {{ s.nombre }}
+            </option>
+          </select>
+          <span class="field-error"
+            *ngIf="f['sprint_id'].invalid && f['sprint_id'].touched">
+            Selecciona un sprint.
+          </span>
+        </div>
+
+        <div class="field">
+          <label>Historia de usuario (opcional)</label>
+          <select formControlName="historia_id">
+            <option [value]="null">Sin historia asociada</option>
+            <option *ngFor="let h of historias" [value]="h.id">
+              {{ h.codigo }} — {{ h.titulo }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Título de la tarea <span class="req">*</span></label>
+          <input formControlName="titulo"
+            placeholder="Ej: Implementar endpoint de login"
+            [class.error]="f['titulo'].invalid && f['titulo'].touched"/>
+          <span class="field-error"
+            *ngIf="f['titulo'].invalid && f['titulo'].touched">
+            El título es requerido.
+          </span>
+        </div>
+
+        <div class="field">
+          <label>Descripción</label>
+          <textarea formControlName="descripcion" rows="4"
+            placeholder="Describe los detalles de implementación..."></textarea>
+        </div>
+      </div>
+
+      <!-- Columna derecha -->
+      <div class="form-right">
+        <div class="card">
+          <h3 class="card-title">Configuración</h3>
+
+          <div class="field">
+            <label>Prioridad</label>
+            <div class="radio-group">
+              <label class="radio-opt"
+                *ngFor="let p of prioridades"
+                [class.selected]="f['prioridad'].value === p"
+                [class]="'radio-opt prioridad-' + p">
+                <input type="radio" formControlName="prioridad" [value]="p" hidden/>
+                {{ PRIORIDAD_LABELS[p] }}
+              </label>
+            </div>
+          </div>
+
+          <div class="field" *ngIf="esEdicion">
+            <label>Estado</label>
+            <select formControlName="estado">
+              <option *ngFor="let e of estados" [value]="e">
+                {{ ESTADO_LABELS[e] }}
+              </option>
+            </select>
+          </div>
+
+          <div class="horas-row">
+            <div class="field">
+              <label>Horas estimadas</label>
+              <input type="number" formControlName="horas_estimadas"
+                min="0" step="0.5" placeholder="0"/>
+            </div>
+            <div class="field" *ngIf="esEdicion">
+              <label>Horas reales</label>
+              <input type="number" formControlName="horas_reales"
+                min="0" step="0.5" placeholder="0"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" (click)="cancelar()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="guardando">
+            <span *ngIf="!guardando">{{ esEdicion ? 'Guardar cambios' : 'Crear tarea' }}</span>
+            <span *ngIf="guardando" class="spinner-sm"></span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </form>
+
+</div>

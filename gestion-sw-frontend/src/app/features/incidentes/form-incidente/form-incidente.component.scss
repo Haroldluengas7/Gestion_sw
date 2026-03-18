@@ -1,0 +1,222 @@
+.page {
+  max-width: 1100px; margin: 0 auto;
+  padding: 28px 24px; font-family: 'Segoe UI', sans-serif;
+}
+
+.page-header {
+  display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px;
+  h2 { font-size: 22px; font-weight: 600; color: #1a1a2e; margin: 0 0 4px; }
+  p  { font-size: 13px; color: #6b7280; margin: 0; }
+}
+
+.btn-back {
+  background: none; border: none; font-size: 14px;
+  color: #1F3864; cursor: pointer; padding: 4px 0; white-space: nowrap;
+  &:hover { text-decoration: underline; }
+}
+
+.alert {
+  padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px;
+  &.alert-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+}
+
+.loading-wrap {
+  display: flex; align-items: center; gap: 12px;
+  padding: 40px; justify-content: center; color: #6b7280; font-size: 14px;
+}
+
+// ── Grid principal ────────────────────────────────────────────────────────────
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  align-items: start;
+
+  @media (max-width: 860px) { grid-template-columns: 1fr; }
+}
+
+// ── Card ──────────────────────────────────────────────────────────────────────
+.card {
+  background: #fff; border-radius: 12px;
+  padding: 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  margin-bottom: 16px;
+  &:last-child { margin-bottom: 0; }
+}
+
+.card-title {
+  font-size: 15px; font-weight: 600; color: #1a1a2e; margin: 0 0 18px;
+}
+
+.card-info { background: #f8fafc; }
+
+// ── Campos ────────────────────────────────────────────────────────────────────
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.field {
+  margin-bottom: 16px;
+  label {
+    display: block; font-size: 13px; font-weight: 500;
+    color: #374151; margin-bottom: 6px;
+    .req { color: #ef4444; }
+  }
+  input, select, textarea {
+    width: 100%; padding: 9px 13px;
+    border: 1.5px solid #d1d5db; border-radius: 8px;
+    font-size: 14px; color: #111827; outline: none;
+    transition: border-color 0.15s; box-sizing: border-box; font-family: inherit;
+    &:focus { border-color: #1F3864; }
+    &.error { border-color: #ef4444; }
+    &::placeholder { color: #9ca3af; }
+    &:disabled { background: #f9fafb; color: #6b7280; }
+  }
+  textarea { resize: vertical; }
+}
+
+.field-error { display: block; font-size: 12px; color: #ef4444; margin-top: 4px; }
+
+// ── Radio prioridad ───────────────────────────────────────────────────────────
+.radio-group { display: flex; gap: 8px; }
+
+.radio-opt {
+  flex: 1; text-align: center; padding: 9px;
+  border: 2px solid #e5e7eb; border-radius: 8px;
+  font-size: 13px; font-weight: 500; color: #6b7280;
+  cursor: pointer; transition: all 0.15s;
+
+  &.selected {
+    &.prioridad-alta  { border-color: #dc2626; background: #fef2f2; color: #dc2626; }
+    &.prioridad-media { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
+    &.prioridad-baja  { border-color: #22c55e; background: #f0fdf4; color: #15803d; }
+  }
+}
+
+// ── Acciones ──────────────────────────────────────────────────────────────────
+.form-actions {
+  display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;
+}
+
+.btn-primary {
+  background: #1F3864; color: #fff; border: none;
+  border-radius: 8px; padding: 10px 22px; font-size: 14px; font-weight: 500;
+  cursor: pointer; min-width: 160px; min-height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  &:hover:not(:disabled) { background: #162a4e; }
+  &:disabled { opacity: 0.65; cursor: not-allowed; }
+}
+
+.btn-ghost {
+  background: none; border: 1.5px solid #d1d5db;
+  border-radius: 8px; padding: 9px 18px;
+  font-size: 14px; color: #6b7280; cursor: pointer;
+  &:hover { border-color: #9ca3af; }
+}
+
+// ── Panel ITIL ────────────────────────────────────────────────────────────────
+.itil-panel { display: flex; flex-direction: column; }
+
+.estado-actual {
+  margin-bottom: 20px; text-align: center;
+}
+
+.estado-badge-lg {
+  display: inline-block; padding: 8px 20px;
+  border-radius: 20px; font-size: 16px; font-weight: 700;
+
+  &.estado-abierto  { background: #fee2e2; color: #b91c1c; }
+  &.estado-proceso  { background: #fef9c3; color: #854d0e; }
+  &.estado-resuelto { background: #dcfce7; color: #15803d; }
+  &.estado-cerrado  { background: #f1f5f9; color: #475569; }
+}
+
+// ── Flujo visual ITIL ─────────────────────────────────────────────────────────
+.flujo-itil {
+  display: flex; flex-direction: column; gap: 0;
+  margin-bottom: 20px; padding-left: 8px;
+}
+
+.flujo-paso {
+  display: flex; align-items: center; gap: 10px;
+  position: relative; padding-bottom: 16px;
+
+  &:last-child { padding-bottom: 0; }
+}
+
+.paso-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid #d1d5db; background: #fff;
+  flex-shrink: 0; z-index: 1; transition: all 0.2s;
+
+  .flujo-paso.activo & {
+    border-color: #1F3864; background: #1F3864;
+  }
+  .flujo-paso.completado & {
+    border-color: #22c55e; background: #22c55e;
+  }
+}
+
+.paso-label {
+  font-size: 13px; color: #6b7280;
+  .flujo-paso.activo &    { color: #1F3864; font-weight: 700; }
+  .flujo-paso.completado & { color: #15803d; }
+}
+
+.paso-linea {
+  position: absolute; left: 6px; top: 18px;
+  width: 2px; height: 100%; background: #e5e7eb;
+  .flujo-paso.completado & { background: #22c55e; }
+}
+
+// ── Transiciones ──────────────────────────────────────────────────────────────
+.transiciones { margin-top: 4px; }
+
+.trans-label {
+  font-size: 12px; font-weight: 600; color: #6b7280;
+  text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 8px;
+}
+
+.trans-btns { display: flex; flex-direction: column; gap: 8px; }
+
+.btn-transicion {
+  padding: 9px 16px; border-radius: 8px; font-size: 13px;
+  font-weight: 600; cursor: pointer; border: 2px solid;
+  transition: all 0.15s; text-align: left;
+
+  &.estado-proceso  { border-color: #f59e0b; color: #854d0e; background: #fffbeb;
+    &:hover { background: #fef9c3; } }
+  &.estado-resuelto { border-color: #22c55e; color: #15803d; background: #f0fdf4;
+    &:hover { background: #dcfce7; } }
+  &.estado-cerrado  { border-color: #6b7280; color: #374151; background: #f8fafc;
+    &:hover { background: #f1f5f9; } }
+  &.estado-abierto  { border-color: #ef4444; color: #b91c1c; background: #fef2f2;
+    &:hover { background: #fee2e2; } }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+.cerrado-msg {
+  font-size: 13px; color: #15803d;
+  background: #f0fdf4; border-radius: 8px;
+  padding: 10px 14px; margin: 0; text-align: center;
+}
+
+// ── Steps info ────────────────────────────────────────────────────────────────
+.itil-steps { display: flex; flex-direction: column; gap: 12px; }
+
+.itil-step {
+  display: flex; gap: 10px; align-items: flex-start;
+  font-size: 13px; color: #374151; line-height: 1.4;
+}
+
+.step-num {
+  background: #1F3864; color: #fff;
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+}
+
+// ── Spinners ──────────────────────────────────────────────────────────────────
+.spinner, .spinner-sm {
+  border-radius: 50%; border-style: solid; animation: spin 0.7s linear infinite;
+}
+.spinner    { width: 22px; height: 22px; border-width: 2.5px; border-color: #e5e7eb; border-top-color: #1F3864; }
+.spinner-sm { width: 18px; height: 18px; border-width: 2px; border-color: rgba(255,255,255,0.4); border-top-color: #fff; }
+@keyframes spin { to { transform: rotate(360deg); } }

@@ -1,0 +1,170 @@
+<div class="page">
+
+  <div class="page-header">
+    <button class="btn-back" (click)="cancelar()">← Volver</button>
+    <div>
+      <h2>{{ esEdicion ? 'Editar riesgo' : 'Nuevo riesgo' }}</h2>
+      <p>Metodología COBIT · Escala de probabilidad e impacto 1-5</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-error" *ngIf="errorMsg">⚠ {{ errorMsg }}</div>
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="loading">
+    <div class="spinner"></div><span>Cargando...</span>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" *ngIf="!loading" novalidate>
+    <div class="form-grid">
+
+      <!-- Columna izquierda -->
+      <div class="form-col">
+
+        <div class="card">
+          <h3 class="card-title">Identificación</h3>
+
+          <div class="field">
+            <label>Código <span class="req">*</span></label>
+            <input formControlName="codigo" placeholder="RSG-001"
+              [class.error]="f['codigo'].invalid && f['codigo'].touched"/>
+            <span class="field-error" *ngIf="f['codigo'].invalid && f['codigo'].touched">
+              El código es requerido (máx. 20 caracteres).
+            </span>
+          </div>
+
+          <div class="field">
+            <label>Nombre del riesgo <span class="req">*</span></label>
+            <input formControlName="nombre" placeholder="Acceso no autorizado al sistema"
+              [class.error]="f['nombre'].invalid && f['nombre'].touched"/>
+            <span class="field-error" *ngIf="f['nombre'].invalid && f['nombre'].touched">
+              El nombre es requerido.
+            </span>
+          </div>
+
+          <div class="field">
+            <label>Descripción</label>
+            <textarea formControlName="descripcion" rows="3"
+              placeholder="Describe el riesgo con detalle..."></textarea>
+          </div>
+
+          <div class="field">
+            <label>Activo afectado</label>
+            <input formControlName="activo_afectado" placeholder="Ej: Base de datos de clientes"/>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Amenaza y vulnerabilidad</h3>
+
+          <div class="field">
+            <label>Amenaza <span class="req">*</span></label>
+            <input formControlName="amenaza" placeholder="Ej: Ataque de fuerza bruta"
+              [class.error]="f['amenaza'].invalid && f['amenaza'].touched"/>
+            <span class="field-error" *ngIf="f['amenaza'].invalid && f['amenaza'].touched">
+              La amenaza es requerida.
+            </span>
+          </div>
+
+          <div class="field">
+            <label>Vulnerabilidad <span class="req">*</span></label>
+            <input formControlName="vulnerabilidad" placeholder="Ej: Sin límite de intentos de login"
+              [class.error]="f['vulnerabilidad'].invalid && f['vulnerabilidad'].touched"/>
+            <span class="field-error" *ngIf="f['vulnerabilidad'].invalid && f['vulnerabilidad'].touched">
+              La vulnerabilidad es requerida.
+            </span>
+          </div>
+
+          <div class="field">
+            <label>Control aplicado</label>
+            <textarea formControlName="control_aplicado" rows="3"
+              placeholder="Describe el control de seguridad aplicado..."></textarea>
+          </div>
+
+          <div class="field" *ngIf="esEdicion">
+            <label>Estado</label>
+            <select formControlName="estado">
+              <option *ngFor="let e of estadosOpciones" [value]="e">
+                {{ ESTADO_LABELS[e] }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Columna derecha -->
+      <div class="form-col">
+
+        <div class="card">
+          <h3 class="card-title">Cálculo de riesgo COBIT</h3>
+          <p class="card-sub">Nivel = Probabilidad × Impacto</p>
+
+          <div class="escala-group">
+            <label>Probabilidad <span class="req">*</span>
+              <span class="escala-val">{{ f['probabilidad'].value }}</span>
+            </label>
+            <div class="escala-btns">
+              <button type="button"
+                *ngFor="let n of escala"
+                class="escala-btn"
+                [class.active]="f['probabilidad'].value === n"
+                (click)="form.get('probabilidad')?.setValue(n)">
+                {{ n }}
+              </button>
+            </div>
+            <div class="escala-labels">
+              <span>Muy improbable</span><span>Muy probable</span>
+            </div>
+          </div>
+
+          <div class="escala-group">
+            <label>Impacto <span class="req">*</span>
+              <span class="escala-val">{{ f['impacto'].value }}</span>
+            </label>
+            <div class="escala-btns">
+              <button type="button"
+                *ngFor="let n of escala"
+                class="escala-btn"
+                [class.active]="f['impacto'].value === n"
+                (click)="form.get('impacto')?.setValue(n)">
+                {{ n }}
+              </button>
+            </div>
+            <div class="escala-labels">
+              <span>Impacto mínimo</span><span>Impacto crítico</span>
+            </div>
+          </div>
+
+          <!-- Preview nivel -->
+          <div class="nivel-preview" *ngIf="nivelPreview"
+            [style.background]="NIVEL_COLORS[nivelPreview] + '18'"
+            [style.border-color]="NIVEL_COLORS[nivelPreview]">
+            <div class="nivel-score" [style.color]="NIVEL_COLORS[nivelPreview]">
+              {{ scorePreview }}
+            </div>
+            <div class="nivel-info">
+              <span class="nivel-label" [style.color]="NIVEL_COLORS[nivelPreview]">
+                {{ NIVEL_LABELS[nivelPreview] }}
+              </span>
+              <span class="nivel-sub">Nivel de riesgo calculado</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Acciones -->
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" (click)="cancelar()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="guardando">
+            <span *ngIf="!guardando">{{ esEdicion ? 'Guardar cambios' : 'Registrar riesgo' }}</span>
+            <span *ngIf="guardando" class="spinner-sm"></span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </form>
+
+</div>

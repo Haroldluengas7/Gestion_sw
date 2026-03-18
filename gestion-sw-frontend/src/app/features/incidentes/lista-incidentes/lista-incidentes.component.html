@@ -1,0 +1,143 @@
+<div class="page">
+
+  <!-- Cabecera -->
+  <div class="page-header">
+    <button class="btn-back" (click)="volver()">← Volver</button>
+    <div>
+      <h2>Gestión de Incidentes</h2>
+      <p>ITIL · Ciclo de vida: Abierto → En proceso → Resuelto → Cerrado</p>
+    </div>
+    <button class="btn-primary" (click)="nuevo()">+ Nuevo incidente</button>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-error" *ngIf="errorMsg">⚠ {{ errorMsg }}</div>
+
+  <!-- KPIs resumen -->
+  <div class="kpi-row" *ngIf="resumen && !loadingResumen">
+    <div class="kpi kpi-abierto">
+      <span class="kpi-num">{{ resumen.por_estado['abierto'] || 0 }}</span>
+      <span class="kpi-lbl">Abiertos</span>
+    </div>
+    <div class="kpi kpi-proceso">
+      <span class="kpi-num">{{ resumen.por_estado['en_proceso'] || 0 }}</span>
+      <span class="kpi-lbl">En proceso</span>
+    </div>
+    <div class="kpi kpi-resuelto">
+      <span class="kpi-num">{{ resumen.por_estado['resuelto'] || 0 }}</span>
+      <span class="kpi-lbl">Resueltos</span>
+    </div>
+    <div class="kpi kpi-total">
+      <span class="kpi-num">{{ resumen.total }}</span>
+      <span class="kpi-lbl">Total</span>
+    </div>
+    <div class="kpi kpi-tiempo" *ngIf="resumen.tiempo_promedio_resolucion_horas">
+      <span class="kpi-num">{{ resumen.tiempo_promedio_resolucion_horas }}h</span>
+      <span class="kpi-lbl">Tiempo prom. resolución</span>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filtros">
+    <input type="text" class="input-busqueda"
+      placeholder="Buscar por código, título o descripción..."
+      [(ngModel)]="filtroBusqueda"
+      (input)="aplicarFiltros()"/>
+
+    <select [(ngModel)]="filtroEstado" (change)="aplicarFiltros()">
+      <option value="">Todos los estados</option>
+      <option *ngFor="let e of estadosOpciones" [value]="e">{{ ESTADO_LABELS[e] }}</option>
+    </select>
+
+    <select [(ngModel)]="filtroPrioridad" (change)="aplicarFiltros()">
+      <option value="">Todas las prioridades</option>
+      <option *ngFor="let p of prioridadesOpciones" [value]="p">
+        {{ p | titlecase }}
+      </option>
+    </select>
+
+    <select [(ngModel)]="filtroCategoria" (change)="aplicarFiltros()">
+      <option value="">Todas las categorías</option>
+      <option *ngFor="let c of CATEGORIAS" [value]="c">{{ c }}</option>
+    </select>
+
+    <button class="btn-ghost" (click)="limpiarFiltros()">Limpiar</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="loading">
+    <div class="spinner"></div><span>Cargando incidentes...</span>
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-wrap" *ngIf="!loading">
+
+    <div class="empty" *ngIf="incidentesFiltrados.length === 0">
+      <span>🔔</span>
+      <p>No se encontraron incidentes con los filtros aplicados.</p>
+    </div>
+
+    <table *ngIf="incidentesFiltrados.length > 0">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Título</th>
+          <th>Categoría</th>
+          <th>Prioridad</th>
+          <th>Estado</th>
+          <th>Reportado</th>
+          <th>Resolución</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let inc of incidentesFiltrados; trackBy: trackById"
+          (click)="editar(inc.id)" class="row-clickable">
+          <td><span class="codigo">{{ inc.codigo }}</span></td>
+          <td class="td-titulo">{{ inc.titulo }}</td>
+          <td>
+            <span class="categoria-chip" *ngIf="inc.categoria">{{ inc.categoria }}</span>
+            <span class="text-muted" *ngIf="!inc.categoria">—</span>
+          </td>
+          <td>
+            <span class="prioridad-badge" [ngClass]="getPrioridadClass(inc.prioridad)">
+              {{ inc.prioridad | titlecase }}
+            </span>
+          </td>
+          <td>
+            <span class="estado-badge" [ngClass]="getEstadoClass(inc.estado)">
+              {{ ESTADO_LABELS[inc.estado] }}
+            </span>
+          </td>
+          <td class="td-fecha">{{ formatFecha(inc.creado_en) }}</td>
+          <td class="td-fecha">
+            <span *ngIf="inc.resuelto_en">{{ formatFecha(inc.resuelto_en) }}</span>
+            <span class="text-muted" *ngIf="!inc.resuelto_en">Pendiente</span>
+          </td>
+          <td class="td-actions" (click)="$event.stopPropagation()">
+            <button class="btn-icon" (click)="editar(inc.id)" title="Editar">✏</button>
+            <button class="btn-icon danger"
+              (click)="confirmarEliminar(inc.id, $event)" title="Eliminar">🗑</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="table-footer" *ngIf="incidentesFiltrados.length > 0">
+      Mostrando {{ incidentesFiltrados.length }} de {{ incidentes.length }} incidentes
+    </p>
+  </div>
+
+  <!-- Modal confirmar eliminar -->
+  <div class="modal-overlay" *ngIf="confirmDeleteId" (click)="cancelarEliminar()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>¿Eliminar incidente?</h3>
+      <p>Esta acción no se puede deshacer y afectará el historial ITIL.</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" (click)="cancelarEliminar()">Cancelar</button>
+        <button class="btn-danger" (click)="eliminar()">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+</div>

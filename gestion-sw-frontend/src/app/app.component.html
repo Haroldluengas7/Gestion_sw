@@ -1,0 +1,20 @@
+<!-- Navbar solo en rutas privadas -->
+<nav class="navbar" *ngIf="!esRutaPublica">
+  <div class="nav-brand">
+    <span class="nav-logo">SW</span>
+    <span class="nav-title">Sistema de Gestión</span>
+  </div>
+
+  <div class="nav-links">
+    <a routerLink="/dashboard"   routerLinkActive="active">Dashboard</a>
+    <a routerLink="/riesgos"     routerLinkActive="active">Riesgos</a>
+    <a routerLink="/sprint"      routerLinkActive="active">Sprint</a>
+    <a routerLink="/incidentes"  routerLinkActive="active">Incidentes</a>
+    <a routerLink="/auditoria"   routerLinkActive="active">Auditoría</a>
+  </div>
+</nav>
+
+<!-- Contenido principal -->
+<main [class.with-navbar]="!esRutaPublica">
+  <router-outlet></router-outlet>
+</main>

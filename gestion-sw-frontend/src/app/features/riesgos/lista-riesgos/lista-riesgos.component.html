@@ -1,0 +1,116 @@
+<div class="page">
+
+  <!-- Cabecera -->
+  <div class="page-header">
+    <div>
+      <h2>Gestión de Riesgos</h2>
+      <p>Metodología COBIT · ISO 27001</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary" (click)="verMatriz()">📊 Ver matriz</button>
+      <button class="btn-primary" (click)="nuevo()" *ngIf="puedeEditar">+ Nuevo riesgo</button>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-error" *ngIf="errorMsg">⚠ {{ errorMsg }}</div>
+
+  <!-- Filtros -->
+  <div class="filtros">
+    <input
+      class="input-busqueda"
+      type="text"
+      placeholder="Buscar por nombre, código o amenaza..."
+      [(ngModel)]="filtroBusqueda"
+      (input)="aplicarFiltros()"
+    />
+
+    <select [(ngModel)]="filtroNivel" (change)="aplicarFiltros()">
+      <option value="">Todos los niveles</option>
+      <option *ngFor="let n of nivelesOpciones" [value]="n">
+        {{ NIVEL_LABELS[n] }}
+      </option>
+    </select>
+
+    <select [(ngModel)]="filtroEstado" (change)="aplicarFiltros()">
+      <option value="">Todos los estados</option>
+      <option *ngFor="let e of estadosOpciones" [value]="e">
+        {{ ESTADO_LABELS[e] }}
+      </option>
+    </select>
+
+    <button class="btn-ghost" (click)="limpiarFiltros()">Limpiar</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="loading">
+    <div class="spinner"></div>
+    <span>Cargando riesgos...</span>
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-wrap" *ngIf="!loading">
+
+    <div class="empty" *ngIf="riesgosFiltrados.length === 0">
+      <span>📋</span>
+      <p>No se encontraron riesgos con los filtros seleccionados.</p>
+    </div>
+
+    <table *ngIf="riesgosFiltrados.length > 0">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Amenaza</th>
+          <th>P</th>
+          <th>I</th>
+          <th>Score</th>
+          <th>Nivel</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of riesgosFiltrados; trackBy: trackById">
+          <td><span class="codigo">{{ r.codigo }}</span></td>
+          <td class="nombre-cell">{{ r.nombre }}</td>
+          <td class="text-muted">{{ r.amenaza }}</td>
+          <td class="center">{{ r.probabilidad }}</td>
+          <td class="center">{{ r.impacto }}</td>
+          <td class="center"><strong>{{ r.score }}</strong></td>
+          <td>
+            <span class="badge-nivel" [style.background]="getNivelColor(r.nivel_riesgo) + '22'"
+              [style.color]="getNivelColor(r.nivel_riesgo)">
+              {{ NIVEL_LABELS[r.nivel_riesgo] }}
+            </span>
+          </td>
+          <td>
+            <span class="badge-estado">{{ ESTADO_LABELS[r.estado] }}</span>
+          </td>
+          <td class="actions">
+            <button class="btn-icon" (click)="editar(r.id)" *ngIf="puedeEditar" title="Editar">✏</button>
+            <button class="btn-icon danger" (click)="confirmarEliminar(r.id)"
+              *ngIf="puedeEliminar" title="Eliminar">🗑</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="table-footer" *ngIf="riesgosFiltrados.length > 0">
+      Mostrando {{ riesgosFiltrados.length }} de {{ riesgos.length }} riesgos
+    </p>
+  </div>
+
+  <!-- Modal confirmar eliminar -->
+  <div class="modal-overlay" *ngIf="confirmDeleteId" (click)="cancelarEliminar()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <h3>¿Eliminar riesgo?</h3>
+      <p>Esta acción no se puede deshacer.</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" (click)="cancelarEliminar()">Cancelar</button>
+        <button class="btn-danger" (click)="eliminar()">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
+</div>

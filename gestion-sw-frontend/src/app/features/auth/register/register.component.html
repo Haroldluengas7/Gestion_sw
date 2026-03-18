@@ -1,0 +1,107 @@
+<div class="login-wrapper">
+  <div class="login-card">
+
+    <!-- Header -->
+    <div class="login-header">
+      <div class="logo-icon">SW</div>
+      <h1>Crear cuenta</h1>
+      <p>ISO 27001 · Política de contraseñas seguras</p>
+    </div>
+
+    <!-- Error -->
+    <div class="alert alert-error" *ngIf="errorMsg">
+      <span>⚠</span> {{ errorMsg }}
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Nombre -->
+      <div class="field">
+        <label for="nombre">Nombre completo</label>
+        <input id="nombre" type="text" formControlName="nombre"
+          placeholder="Tu nombre"
+          [class.error]="f['nombre'].invalid && f['nombre'].touched"/>
+        <span class="field-error"
+          *ngIf="f['nombre'].invalid && f['nombre'].touched">
+          El nombre es requerido (mínimo 2 caracteres).
+        </span>
+      </div>
+
+      <!-- Email -->
+      <div class="field">
+        <label for="email">Correo electrónico</label>
+        <input id="email" type="email" formControlName="email"
+          placeholder="usuario@empresa.com"
+          [class.error]="f['email'].invalid && f['email'].touched"/>
+        <span class="field-error"
+          *ngIf="f['email'].invalid && f['email'].touched">
+          Ingresa un correo electrónico válido.
+        </span>
+      </div>
+
+      <!-- Contraseña -->
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <div class="input-group">
+          <input id="password"
+            [type]="showPass ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="Mínimo 10 caracteres"
+            [class.error]="f['password'].invalid && f['password'].touched"/>
+          <button type="button" class="toggle-pass"
+            (click)="showPass = !showPass">
+            {{ showPass ? '🙈' : '👁' }}
+          </button>
+        </div>
+
+        <!-- Indicadores de política RNF-S01 -->
+        <div class="policy-checks" *ngIf="f['password'].value">
+          <div class="policy-item" [class.ok]="policyChecks.length">
+            <span class="policy-icon">{{ policyChecks.length ? '✓' : '○' }}</span>
+            Mínimo 10 caracteres
+          </div>
+          <div class="policy-item" [class.ok]="policyChecks.upper">
+            <span class="policy-icon">{{ policyChecks.upper ? '✓' : '○' }}</span>
+            Una letra mayúscula
+          </div>
+          <div class="policy-item" [class.ok]="policyChecks.number">
+            <span class="policy-icon">{{ policyChecks.number ? '✓' : '○' }}</span>
+            Un número
+          </div>
+          <div class="policy-item" [class.ok]="policyChecks.special">
+            <span class="policy-icon">{{ policyChecks.special ? '✓' : '○' }}</span>
+            Un carácter especial 
+          </div>
+        </div>
+      </div>
+
+      <!-- Confirmar contraseña -->
+      <div class="field">
+        <label for="confirm">Confirmar contraseña</label>
+        <input id="confirm" type="password" formControlName="confirm"
+          placeholder="Repite la contraseña"
+          [class.error]="(f['confirm'].touched && form.hasError('mismatch'))"/>
+        <span class="field-error"
+          *ngIf="f['confirm'].touched && form.hasError('mismatch')">
+          Las contraseñas no coinciden.
+        </span>
+      </div>
+
+      <!-- Botón -->
+      <button type="submit" class="btn-primary"
+        [disabled]="loading || form.invalid || !policyOk">
+        <span *ngIf="!loading">Crear cuenta</span>
+        <span *ngIf="loading" class="spinner"></span>
+      </button>
+
+      <!-- Ir al login -->
+      <p class="login-link">
+        ¿Ya tienes cuenta?
+        <a (click)="irALogin()">Iniciar sesión</a>
+      </p>
+
+    </form>
+
+  </div>
+</div>

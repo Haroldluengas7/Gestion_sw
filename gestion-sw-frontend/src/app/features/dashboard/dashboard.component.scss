@@ -1,0 +1,223 @@
+// ── Layout ────────────────────────────────────────────────────────────────────
+.dashboard {
+  min-height: 100vh;
+  background: #f0f4f8;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+// ── Topbar ────────────────────────────────────────────────────────────────────
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #1F3864;
+  padding: 0 28px;
+  height: 56px;
+  color: #fff;
+
+  &-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .logo {
+      background: #fff;
+      color: #1F3864;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .system-name {
+      font-size: 15px;
+      font-weight: 500;
+    }
+  }
+
+  &-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    .user-info {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+  }
+}
+
+.btn-logout {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 6px;
+  padding: 5px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover { background: rgba(255,255,255,0.25); }
+}
+
+// ── Contenido ─────────────────────────────────────────────────────────────────
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.page-header {
+  margin-bottom: 28px;
+
+  h2 {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1a1a2e;
+    margin: 0 0 4px;
+  }
+
+  p {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+  }
+}
+
+// ── Loading bar ───────────────────────────────────────────────────────────────
+.loading-bar {
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 28px;
+
+  .bar-inner {
+    height: 100%;
+    width: 40%;
+    background: #1F3864;
+    border-radius: 2px;
+    animation: slide 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes slide {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(350%); }
+}
+
+// ── KPI Grid ──────────────────────────────────────────────────────────────────
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.kpi-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+  }
+}
+
+.kpi-icon {
+  font-size: 22px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.risk     { background: #fef2f2; }
+  &.sprint   { background: #eff6ff; }
+  &.incident { background: #fff7ed; }
+  &.audit    { background: #f0fdf4; }
+}
+
+.kpi-info {
+  display: flex;
+  flex-direction: column;
+
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a1a2e;
+    line-height: 1.1;
+  }
+
+  .kpi-label {
+    font-size: 13px;
+    color: #6b7280;
+    margin-top: 2px;
+  }
+}
+
+.kpi-sub {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+// ── Badges ────────────────────────────────────────────────────────────────────
+.badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+
+  &.red    { background: #fee2e2; color: #b91c1c; }
+  &.orange { background: #ffedd5; color: #c2410c; }
+  &.blue   { background: #dbeafe; color: #1d4ed8; }
+  &.green  { background: #dcfce7; color: #15803d; }
+}
+
+// ── Quick links ───────────────────────────────────────────────────────────────
+.quick-links {
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #374151;
+    margin: 0 0 14px;
+  }
+}
+
+.links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.link-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #374151;
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+
+  span { font-size: 18px; }
+
+  &:hover {
+    border-color: #1F3864;
+    background: #f8faff;
+    color: #1F3864;
+  }
+}

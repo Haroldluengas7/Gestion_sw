@@ -1,0 +1,132 @@
+<div class="page">
+
+  <!-- Cabecera -->
+  <div class="page-header">
+    <div>
+      <h2>Sprint Backlog</h2>
+      <p>Tablero Kanban · Scrum</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-secondary" (click)="irALista()">📋 Ver lista</button>
+      <button class="btn-primary" (click)="nuevaTarea()" *ngIf="puedeEditar">
+        + Nueva tarea
+      </button>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-error" *ngIf="errorMsg">⚠ {{ errorMsg }}</div>
+
+  <!-- Selector de sprint -->
+  <div class="sprint-selector" *ngIf="sprints.length > 1">
+    <button
+      *ngFor="let s of sprints"
+      class="sprint-btn"
+      [class.active]="sprintActivo?.id === s.id"
+      (click)="seleccionarSprint(s)">
+      Sprint {{ s.numero }} — {{ s.nombre }}
+    </button>
+  </div>
+
+  <!-- Sin sprints -->
+  <div class="empty-state" *ngIf="!loading && sprints.length === 0">
+    <span>📋</span>
+    <p>No hay sprints activos. Crea uno desde el backend.</p>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="loading">
+    <div class="spinner"></div><span>Cargando tablero...</span>
+  </div>
+
+  <!-- Resumen sprint -->
+  <div class="sprint-resumen" *ngIf="!loading && kanban">
+    <div class="resumen-item">
+      <span class="res-num">{{ kanban.resumen.total }}</span>
+      <span class="res-lbl">Total tareas</span>
+    </div>
+    <div class="resumen-item">
+      <span class="res-num blue">{{ kanban.resumen.en_progreso }}</span>
+      <span class="res-lbl">En progreso</span>
+    </div>
+    <div class="resumen-item">
+      <span class="res-num green">{{ kanban.resumen.completadas }}</span>
+      <span class="res-lbl">Completadas</span>
+    </div>
+    <div class="resumen-item" *ngIf="kanban.resumen.bloqueadas > 0">
+      <span class="res-num red">{{ kanban.resumen.bloqueadas }}</span>
+      <span class="res-lbl">Bloqueadas</span>
+    </div>
+    <div class="resumen-avance">
+      <div class="avance-label">
+        <span>Avance del sprint</span>
+        <strong>{{ kanban.resumen.porcentaje_avance }}%</strong>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-inner"
+          [style.width.%]="kanban.resumen.porcentaje_avance">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tablero Kanban -->
+  <div class="kanban-board" *ngIf="!loading && kanban">
+    <div class="kanban-col" *ngFor="let col of columnas">
+
+      <!-- Cabecera columna -->
+      <div class="col-header" [style.border-top-color]="col.color">
+        <span class="col-title" [style.color]="col.color">{{ col.label }}</span>
+        <span class="col-count"
+          [style.background]="col.color + '22'"
+          [style.color]="col.color">
+          {{ getTareas(col.key).length }}
+        </span>
+      </div>
+
+      <!-- Tarjetas -->
+      <div class="col-body">
+        <div class="empty-col" *ngIf="getTareas(col.key).length === 0">
+          Sin tareas
+        </div>
+
+        <div class="tarea-card"
+          *ngFor="let tarea of getTareas(col.key)"
+          [class.updating]="actualizandoId === tarea.id">
+
+          <!-- Prioridad + código -->
+          <div class="card-top">
+            <span class="prioridad-dot" [ngClass]="getPrioridadClass(tarea.prioridad)"></span>
+            <span class="prioridad-lbl">{{ PRIORIDAD_LABELS[tarea.prioridad] }}</span>
+            <span class="card-spacer"></span>
+            <button class="btn-edit" (click)="editarTarea(tarea.id)"
+              *ngIf="puedeEditar" title="Editar">✏</button>
+          </div>
+
+          <!-- Título -->
+          <p class="card-titulo">{{ tarea.titulo }}</p>
+
+          <!-- Descripción -->
+          <p class="card-desc" *ngIf="tarea.descripcion">{{ tarea.descripcion }}</p>
+
+          <!-- Horas -->
+          <div class="card-horas" *ngIf="tarea.horas_estimadas > 0">
+            <span>⏱ {{ tarea.horas_reales }}h / {{ tarea.horas_estimadas }}h</span>
+          </div>
+
+          <!-- Cambiar estado -->
+          <div class="card-actions" *ngIf="puedeEditar">
+            <button
+              *ngFor="let sig of getEstadosSiguientes(tarea.estado)"
+              class="btn-estado"
+              (click)="cambiarEstado(tarea, sig)">
+              → {{ ESTADO_LABELS[sig] }}
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,300 @@
+.page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 24px;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  h2 { font-size: 22px; font-weight: 600; color: #1a1a2e; margin: 0 0 4px; }
+  p  { font-size: 13px; color: #6b7280; margin: 0; flex: 1; }
+}
+
+.btn-back {
+  background: none; border: none; font-size: 14px;
+  color: #1F3864; cursor: pointer; padding: 4px 0; white-space: nowrap;
+  &:hover { text-decoration: underline; }
+}
+
+.btn-primary {
+  background: #1F3864; color: #fff; border: none;
+  border-radius: 8px; padding: 9px 18px;
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  white-space: nowrap;
+  &:hover { background: #162a4e; }
+}
+
+.alert {
+  padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px;
+  &.alert-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+}
+
+.loading-wrap {
+  display: flex; align-items: center; gap: 12px;
+  padding: 40px; justify-content: center; color: #6b7280; font-size: 14px;
+}
+
+.spinner {
+  width: 22px; height: 22px;
+  border: 2.5px solid #e5e7eb;
+  border-top-color: #1F3864;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+// ── KPIs ──────────────────────────────────────────────────────────────────────
+.kpi-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.kpi {
+  background: #fff;
+  border-radius: 10px;
+  border: 2px solid #e5e7eb;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 90px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+
+  &-num  { font-size: 28px; font-weight: 700; line-height: 1; }
+  &-lbl  { font-size: 12px; color: #6b7280; margin-top: 4px; text-align: center; }
+  &-total { border-color: #d1d5db; .kpi-num { color: #1a1a2e; } }
+}
+
+// ── Matriz ────────────────────────────────────────────────────────────────────
+.matriz-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.eje-y-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 12px; font-weight: 600;
+  color: #6b7280; letter-spacing: 0.08em;
+  margin-bottom: 8px;
+  align-self: center;
+}
+
+.eje-x-label {
+  font-size: 12px; font-weight: 600;
+  color: #6b7280; letter-spacing: 0.08em;
+  text-align: center;
+  margin-top: 6px;
+  width: 100%;
+}
+
+.matriz-inner {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  overflow-x: auto;
+  width: 100%;
+}
+
+.fila {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+  align-items: stretch;
+}
+
+.fila-label {
+  width: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+  flex-shrink: 0;
+}
+
+.celda {
+  flex: 1;
+  min-width: 90px;
+  min-height: 80px;
+  border: 2px solid;
+  border-radius: 8px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  position: relative;
+  transition: transform 0.12s;
+
+  &:hover { transform: scale(1.02); }
+}
+
+.celda-score {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  align-self: flex-end;
+}
+
+.riesgo-chip {
+  background: rgba(0,0,0,0.08);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.12s;
+  &:hover { background: rgba(0,0,0,0.16); }
+}
+
+.eje-x {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+  align-items: center;
+}
+
+.eje-x-item {
+  flex: 1;
+  min-width: 90px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+// ── Leyenda ───────────────────────────────────────────────────────────────────
+.leyenda {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px 18px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+.leyenda-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.leyenda-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.leyenda-rango {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+// ── Estado tabla ──────────────────────────────────────────────────────────────
+.estado-tabla {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  margin-bottom: 24px;
+
+  h3 {
+    font-size: 15px; font-weight: 600;
+    color: #1a1a2e; margin: 0 0 16px;
+  }
+}
+
+.estado-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.estado-card {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid #f1f5f9;
+}
+
+.estado-num { font-size: 24px; font-weight: 700; color: #1a1a2e; }
+.estado-lbl { font-size: 12px; color: #6b7280; text-align: center; }
+
+// ── Críticos ──────────────────────────────────────────────────────────────────
+.criticos {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+
+  h3 {
+    font-size: 15px; font-weight: 600;
+    color: #1a1a2e; margin: 0 0 14px;
+  }
+}
+
+.critico-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.critico-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid #f1f5f9;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s;
+
+  &:hover { background: #f8fafc; }
+  &.hidden { display: none; }
+}
+
+.critico-codigo {
+  font-family: monospace;
+  font-size: 12px;
+  background: #f1f5f9;
+  padding: 2px 7px;
+  border-radius: 4px;
+  color: #334155;
+  white-space: nowrap;
+}
+
+.critico-nombre {
+  flex: 1;
+  font-size: 14px;
+  color: #374151;
+}
+
+.critico-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}

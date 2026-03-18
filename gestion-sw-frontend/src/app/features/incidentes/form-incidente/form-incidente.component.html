@@ -1,0 +1,163 @@
+<div class="page">
+
+  <div class="page-header">
+    <button class="btn-back" (click)="cancelar()">← Volver</button>
+    <div>
+      <h2>{{ esEdicion ? 'Gestionar incidente' : 'Nuevo incidente' }}</h2>
+      <p>ITIL · Gestión del ciclo de vida del incidente</p>
+    </div>
+  </div>
+
+  <div class="alert alert-error" *ngIf="errorMsg">⚠ {{ errorMsg }}</div>
+
+  <div class="loading-wrap" *ngIf="loading">
+    <div class="spinner"></div><span>Cargando...</span>
+  </div>
+
+  <div class="content-grid" *ngIf="!loading">
+
+    <!-- Formulario principal -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <div class="card">
+        <h3 class="card-title">Datos del incidente</h3>
+
+        <div class="field-row">
+          <div class="field">
+            <label>Código <span class="req">*</span></label>
+            <input formControlName="codigo" placeholder="INC-001"
+              [class.error]="f['codigo'].invalid && f['codigo'].touched"/>
+            <span class="field-error"
+              *ngIf="f['codigo'].invalid && f['codigo'].touched">
+              El código es requerido.
+            </span>
+          </div>
+
+          <div class="field">
+            <label>Categoría</label>
+            <select formControlName="categoria">
+              <option [value]="null">Sin categoría</option>
+              <option *ngFor="let c of CATEGORIAS" [value]="c">{{ c }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Título <span class="req">*</span></label>
+          <input formControlName="titulo"
+            placeholder="Describe brevemente el incidente"
+            [class.error]="f['titulo'].invalid && f['titulo'].touched"/>
+          <span class="field-error"
+            *ngIf="f['titulo'].invalid && f['titulo'].touched">
+            El título es requerido.
+          </span>
+        </div>
+
+        <div class="field">
+          <label>Descripción</label>
+          <textarea formControlName="descripcion" rows="4"
+            placeholder="Detalla el incidente, pasos para reproducirlo, impacto...">
+          </textarea>
+        </div>
+
+        <div class="field">
+          <label>Prioridad</label>
+          <div class="radio-group">
+            <label class="radio-opt"
+              *ngFor="let p of prioridades"
+              [class.selected]="f['prioridad'].value === p"
+              [class]="'radio-opt prioridad-' + p">
+              <input type="radio" formControlName="prioridad" [value]="p" hidden/>
+              {{ p | titlecase }}
+            </label>
+          </div>
+        </div>
+
+        <div class="field" *ngIf="esEdicion">
+          <label>Resolución / Notas de cierre</label>
+          <textarea formControlName="resolucion" rows="3"
+            placeholder="Describe cómo se resolvió el incidente...">
+          </textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-ghost" (click)="cancelar()">Cancelar</button>
+          <button type="submit" class="btn-primary" [disabled]="guardando">
+            <span *ngIf="!guardando">{{ esEdicion ? 'Guardar cambios' : 'Registrar incidente' }}</span>
+            <span *ngIf="guardando" class="spinner-sm"></span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Panel ITIL derecho (solo en edición) -->
+    <div class="itil-panel" *ngIf="esEdicion">
+
+      <!-- Estado actual -->
+      <div class="card">
+        <h3 class="card-title">Estado ITIL</h3>
+
+        <div class="estado-actual">
+          <span class="estado-badge-lg" [ngClass]="getEstadoClass(estadoActual!)">
+            {{ ESTADO_LABELS[estadoActual!] }}
+          </span>
+        </div>
+
+        <!-- Flujo visual de estados -->
+        <div class="flujo-itil">
+          <div class="flujo-paso"
+            *ngFor="let e of estadosITIL; let last = last"
+            [class.activo]="e === estadoActual"
+            [class.completado]="estadosITIL.indexOf(e) < estadosITIL.indexOf(estadoActual!)">
+            <div class="paso-dot"></div>
+            <span class="paso-label">{{ ESTADO_LABELS[e] }}</span>
+            <div class="paso-linea" *ngIf="!last"></div>
+          </div>
+        </div>
+
+        <!-- Transiciones disponibles -->
+        <div class="transiciones" *ngIf="transicionesDisponibles.length > 0">
+          <p class="trans-label">Cambiar a:</p>
+          <div class="trans-btns">
+            <button
+              *ngFor="let t of transicionesDisponibles"
+              class="btn-transicion"
+              [ngClass]="getEstadoClass(t)"
+              [disabled]="guardando"
+              (click)="cambiarEstadoRapido(t)">
+              → {{ ESTADO_LABELS[t] }}
+            </button>
+          </div>
+        </div>
+
+        <p class="cerrado-msg" *ngIf="estadoActual === 'cerrado'">
+          ✅ Incidente cerrado. No se permiten más cambios de estado.
+        </p>
+      </div>
+
+      <!-- Info adicional -->
+      <div class="card card-info">
+        <h3 class="card-title">Flujo ITIL</h3>
+        <div class="itil-steps">
+          <div class="itil-step">
+            <span class="step-num">1</span>
+            <span><strong>Abierto</strong> — Incidente registrado y pendiente de atención</span>
+          </div>
+          <div class="itil-step">
+            <span class="step-num">2</span>
+            <span><strong>En proceso</strong> — Asignado y en investigación/resolución</span>
+          </div>
+          <div class="itil-step">
+            <span class="step-num">3</span>
+            <span><strong>Resuelto</strong> — Solución aplicada, en espera de confirmación</span>
+          </div>
+          <div class="itil-step">
+            <span class="step-num">4</span>
+            <span><strong>Cerrado</strong> — Confirmado por el usuario, ciclo completado</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>

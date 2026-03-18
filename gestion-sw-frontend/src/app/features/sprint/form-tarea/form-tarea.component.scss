@@ -1,0 +1,115 @@
+.page {
+  max-width: 900px; margin: 0 auto;
+  padding: 28px 24px; font-family: 'Segoe UI', sans-serif;
+}
+
+.page-header {
+  display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px;
+  h2 { font-size: 22px; font-weight: 600; color: #1a1a2e; margin: 0 0 4px; }
+  p  { font-size: 13px; color: #6b7280; margin: 0; }
+}
+
+.btn-back {
+  background: none; border: none; font-size: 14px; color: #1F3864;
+  cursor: pointer; padding: 4px 0; white-space: nowrap;
+  &:hover { text-decoration: underline; }
+}
+
+.alert {
+  padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px;
+  &.alert-error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+}
+
+.loading-wrap {
+  display: flex; align-items: center; gap: 12px;
+  padding: 40px; justify-content: center; color: #6b7280; font-size: 14px;
+}
+
+.form-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  @media (max-width: 680px) { grid-template-columns: 1fr; }
+}
+
+.form-right { display: flex; flex-direction: column; gap: 20px; }
+
+.card {
+  background: #fff; border-radius: 12px;
+  padding: 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.card-title {
+  font-size: 15px; font-weight: 600; color: #1a1a2e; margin: 0 0 18px;
+}
+
+.field {
+  margin-bottom: 16px;
+  label {
+    display: block; font-size: 13px; font-weight: 500;
+    color: #374151; margin-bottom: 6px;
+    .req { color: #ef4444; }
+  }
+  input, select, textarea {
+    width: 100%; padding: 9px 13px;
+    border: 1.5px solid #d1d5db; border-radius: 8px;
+    font-size: 14px; color: #111827; outline: none;
+    transition: border-color 0.15s; box-sizing: border-box; font-family: inherit;
+    &:focus { border-color: #1F3864; }
+    &.error { border-color: #ef4444; }
+    &::placeholder { color: #9ca3af; }
+  }
+  textarea { resize: vertical; }
+}
+
+.field-error { display: block; font-size: 12px; color: #ef4444; margin-top: 4px; }
+
+// ── Radio prioridad ───────────────────────────────────────────────────────────
+.radio-group { display: flex; gap: 8px; }
+
+.radio-opt {
+  flex: 1; text-align: center; padding: 9px 6px;
+  border: 2px solid #e5e7eb; border-radius: 8px;
+  font-size: 13px; font-weight: 500; color: #6b7280;
+  cursor: pointer; transition: all 0.15s;
+
+  &.selected {
+    &.prioridad-alta  { border-color: #dc2626; background: #fef2f2; color: #dc2626; }
+    &.prioridad-media { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
+    &.prioridad-baja  { border-color: #22c55e; background: #f0fdf4; color: #15803d; }
+  }
+  &:hover:not(.selected) { border-color: #9ca3af; }
+}
+
+// ── Horas ─────────────────────────────────────────────────────────────────────
+.horas-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+
+// ── Acciones ──────────────────────────────────────────────────────────────────
+.form-actions {
+  display: flex; justify-content: flex-end; gap: 10px;
+}
+
+.btn-primary {
+  background: #1F3864; color: #fff; border: none;
+  border-radius: 8px; padding: 10px 22px;
+  font-size: 14px; font-weight: 500; cursor: pointer;
+  min-width: 140px; min-height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  &:hover:not(:disabled) { background: #162a4e; }
+  &:disabled { opacity: 0.65; cursor: not-allowed; }
+}
+
+.btn-ghost {
+  background: none; border: 1.5px solid #d1d5db;
+  border-radius: 8px; padding: 9px 18px;
+  font-size: 14px; color: #6b7280; cursor: pointer;
+  &:hover { border-color: #9ca3af; }
+}
+
+.spinner, .spinner-sm {
+  border-radius: 50%; border-style: solid;
+  animation: spin 0.7s linear infinite;
+}
+.spinner    { width: 22px; height: 22px; border-width: 2.5px; border-color: #e5e7eb; border-top-color: #1F3864; }
+.spinner-sm { width: 18px; height: 18px; border-width: 2px; border-color: rgba(255,255,255,0.4); border-top-color: #fff; }
+@keyframes spin { to { transform: rotate(360deg); } }

@@ -1,0 +1,196 @@
+<div class="page">
+
+  <!-- Cabecera -->
+  <div class="page-header">
+    <button class="btn-back" (click)="volver()">← Volver</button>
+    <div>
+      <h2>Registro de Auditoría</h2>
+      <p>RNF-S04 ISO 27001 · Logs inmutables del sistema</p>
+    </div>
+    <button class="btn-refresh" (click)="cargarLogs()" title="Actualizar">↻ Actualizar</button>
+  </div>
+
+  <!-- Error -->
+  <div class="alert alert-error" *ngIf="errorMsg">⚠ {{ errorMsg }}</div>
+
+  <!-- Resumen estadístico -->
+  <div class="resumen-grid" *ngIf="resumen && !loadingResumen">
+
+    <div class="resumen-card">
+      <span class="res-num">{{ resumen.total_registros }}</span>
+      <span class="res-lbl">Total registros</span>
+    </div>
+
+    <div class="resumen-card warn">
+      <span class="res-num">{{ resumen.advertencias_400 }}</span>
+      <span class="res-lbl">Advertencias 4xx</span>
+    </div>
+
+    <div class="resumen-card error">
+      <span class="res-num">{{ resumen.errores_500 }}</span>
+      <span class="res-lbl">Errores 5xx</span>
+    </div>
+
+    <!-- Top acciones -->
+    <div class="resumen-acciones">
+      <p class="resumen-title">Top acciones</p>
+      <div class="accion-row" *ngFor="let item of topAcciones">
+        <span class="accion-badge" [ngClass]="getAccionClass(item.accion)">
+          {{ item.accion }}
+        </span>
+        <div class="accion-bar-wrap">
+          <div class="accion-bar"
+            [style.width.%]="(item.count / resumen!.total_registros) * 100">
+          </div>
+        </div>
+        <span class="accion-count">{{ item.count }}</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Filtros -->
+  <div class="filtros">
+    <select [(ngModel)]="filtroAccion" (change)="aplicarFiltros()">
+      <option value="">Todas las acciones</option>
+      <option *ngFor="let a of accionesOpciones" [value]="a">{{ a }}</option>
+    </select>
+
+    <select [(ngModel)]="filtroEntidad" (change)="aplicarFiltros()">
+      <option value="">Todas las entidades</option>
+      <option *ngFor="let e of entidadesOpciones" [value]="e">{{ e }}</option>
+    </select>
+
+    <input type="text" [(ngModel)]="filtroIP"
+      placeholder="Filtrar por IP..."
+      (keyup.enter)="aplicarFiltros()"/>
+
+    <input type="datetime-local" [(ngModel)]="filtroDesde"
+      (change)="aplicarFiltros()" title="Desde"/>
+
+    <input type="datetime-local" [(ngModel)]="filtroHasta"
+      (change)="aplicarFiltros()" title="Hasta"/>
+
+    <button class="btn-ghost" (click)="limpiarFiltros()">Limpiar</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-wrap" *ngIf="loading">
+    <div class="spinner"></div><span>Cargando logs...</span>
+  </div>
+
+  <!-- Tabla de logs -->
+  <div class="table-wrap" *ngIf="!loading">
+
+    <div class="empty" *ngIf="logs.length === 0">
+      <span>🔍</span>
+      <p>No se encontraron registros con los filtros aplicados.</p>
+    </div>
+
+    <table *ngIf="logs.length > 0">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Acción</th>
+          <th>Entidad</th>
+          <th>Endpoint</th>
+          <th>IP</th>
+          <th>Status</th>
+          <th>ms</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let log of logs" (click)="verDetalle(log)" class="log-row">
+          <td class="td-fecha">{{ formatFecha(log.creado_en) }}</td>
+          <td>
+            <span class="accion-badge" [ngClass]="getAccionClass(log.accion)">
+              {{ log.accion }}
+            </span>
+          </td>
+          <td class="td-entidad">
+            <span *ngIf="log.entidad" class="entidad-chip">{{ log.entidad }}</span>
+            <span *ngIf="!log.entidad" class="text-muted">—</span>
+          </td>
+          <td class="td-endpoint">{{ log.endpoint || '—' }}</td>
+          <td class="td-ip">{{ log.ip_address || '—' }}</td>
+          <td>
+            <span class="status-badge" [ngClass]="getStatusClass(log.status_code)">
+              {{ log.status_code || '—' }}
+            </span>
+          </td>
+          <td class="td-ms">{{ log.duration_ms ? log.duration_ms + 'ms' : '—' }}</td>
+          <td><span class="ver-mas">›</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="table-footer" *ngIf="logs.length > 0">
+      Mostrando {{ logs.length }} registros · Solo lectura (RNF-S04)
+    </p>
+  </div>
+
+  <!-- Modal detalle -->
+  <div class="modal-overlay" *ngIf="logDetalle" (click)="cerrarDetalle()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Detalle del registro</h3>
+        <button class="modal-close" (click)="cerrarDetalle()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="detalle-row">
+          <span class="det-label">Timestamp</span>
+          <span class="det-val">{{ formatFecha(logDetalle.creado_en) }}</span>
+        </div>
+        <div class="detalle-row">
+          <span class="det-label">Acción</span>
+          <span class="accion-badge" [ngClass]="getAccionClass(logDetalle.accion)">
+            {{ logDetalle.accion }}
+          </span>
+        </div>
+        <div class="detalle-row">
+          <span class="det-label">Entidad</span>
+          <span class="det-val">{{ logDetalle.entidad || '—' }}</span>
+        </div>
+        <div class="detalle-row">
+          <span class="det-label">ID entidad</span>
+          <span class="det-val mono">{{ logDetalle.entidad_id || '—' }}</span>
+        </div>
+        <div class="detalle-row">
+          <span class="det-label">Usuario ID</span>
+          <span class="det-val mono">{{ logDetalle.usuario_id || 'anonymous' }}</span>
+        </div>
+        <div class="detalle-row">
+          <span class="det-label">IP</span>
+          <span class="det-val mono">{{ logDetalle.ip_address || '—' }}</span>
+        </div>
+        <div class="detalle-row">
+          <span class="det-label">Endpoint</span>
+          <span class="det-val mono">{{ logDetalle.endpoint || '—' }}</span>
+        </div>
+        <div class="detalle-row">
+          <span class="det-label">Status</span>
+          <span class="status-badge" [ngClass]="getStatusClass(logDetalle.status_code)">
+            {{ logDetalle.status_code || '—' }}
+          </span>
+        </div>
+        <div class="detalle-row">
+          <span class="det-label">Duración</span>
+          <span class="det-val">{{ logDetalle.duration_ms ? logDetalle.duration_ms + ' ms' : '—' }}</span>
+        </div>
+
+        <div class="detalle-json" *ngIf="logDetalle.datos_previos">
+          <span class="det-label">Estado anterior</span>
+          <pre>{{ formatJson(logDetalle.datos_previos) }}</pre>
+        </div>
+
+        <div class="detalle-json" *ngIf="logDetalle.datos_nuevos">
+          <span class="det-label">Estado nuevo</span>
+          <pre>{{ formatJson(logDetalle.datos_nuevos) }}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

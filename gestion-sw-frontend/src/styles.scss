@@ -1,0 +1,94 @@
+// ── Variables globales ────────────────────────────────────────────────────────
+:root {
+  --color-primary:      #1F3864;
+  --color-primary-dark: #162a4e;
+  --color-success:      #16a34a;
+  --color-warning:      #f59e0b;
+  --color-danger:       #dc2626;
+  --color-info:         #2563eb;
+  --color-text:         #1a1a2e;
+  --color-text-muted:   #6b7280;
+  --color-border:       #e5e7eb;
+  --color-bg:           #f0f4f8;
+  --color-surface:      #ffffff;
+  --radius-sm:          6px;
+  --radius-md:          8px;
+  --radius-lg:          12px;
+  --shadow-sm:          0 1px 4px rgba(0,0,0,0.06);
+  --shadow-md:          0 2px 8px rgba(0,0,0,0.08);
+}
+
+// ── Reset ─────────────────────────────────────────────────────────────────────
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+// ── Tipografía base ───────────────────────────────────────────────────────────
+h1 { font-size: 28px; font-weight: 700; }
+h2 { font-size: 22px; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+h4 { font-size: 15px; font-weight: 600; }
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  &:hover { text-decoration: underline; }
+}
+
+// ── Clases utilitarias globales ───────────────────────────────────────────────
+.text-muted    { color: var(--color-text-muted); }
+.text-center   { text-align: center; }
+.text-right    { text-align: right; }
+.font-mono     { font-family: 'Courier New', monospace; }
+
+.d-flex        { display: flex; }
+.align-center  { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-8         { gap: 8px; }
+.gap-12        { gap: 12px; }
+.gap-16        { gap: 16px; }
+
+.mt-8  { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mb-8  { margin-bottom: 8px; }
+.mb-16 { margin-bottom: 16px; }
+
+.w-full { width: 100%; }
+
+// ── Scrollbar global ──────────────────────────────────────────────────────────
+::-webkit-scrollbar       { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1; border-radius: 3px;
+  &:hover { background: #94a3b8; }
+}
+
+// ── Animación fade para router transitions ────────────────────────────────────
+router-outlet + * {
+  animation: fadeIn 0.18s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Toasts / Snackbar Material ────────────────────────────────────────────────
+.snack-success .mdc-snackbar__surface {
+  background: #166534 !important;
+}
+.snack-error .mdc-snackbar__surface {
+  background: #991b1b !important;
+}
